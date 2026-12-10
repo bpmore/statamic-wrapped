@@ -79,9 +79,8 @@ enum Period: string
     {
         return match ($this) {
             self::Year => [$from->subYear(), $to->subYear()],
-            self::Quarter => [$from->subMonthsNoOverflow(3), $to->subMonthsNoOverflow(3)],
-            // End of month has to be recomputed: 31 August minus a month is
-            // not the end of July.
+            // Recompute the previous period's end since months have different lengths.
+            self::Quarter => [$from->subMonthsNoOverflow(3)->startOfQuarter(), $from->subMonthsNoOverflow(3)->endOfQuarter()],
             self::Month => [$from->subMonthsNoOverflow(1)->startOfMonth(), $from->subMonthsNoOverflow(1)->endOfMonth()],
         };
     }

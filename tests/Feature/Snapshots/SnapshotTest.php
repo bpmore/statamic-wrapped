@@ -128,6 +128,19 @@ it('bounds a quarter and a year the same way', function () {
         ->and($yearTo->format('Y-m-d H:i:s'))->toBe('2026-12-31 23:59:59');
 });
 
+it('steps a quarter back to the whole previous quarter', function (int $quarter, string $start, string $end) {
+    [$from, $to] = Period::Quarter->window(2026, $quarter);
+    [$previousFrom, $previousTo] = Period::Quarter->previous($from, $to);
+
+    expect($previousFrom->format('Y-m-d H:i:s'))->toBe($start.' 00:00:00')
+        ->and($previousTo->format('Y-m-d H:i:s'))->toBe($end.' 23:59:59');
+})->with([
+    [1, '2025-10-01', '2025-12-31'],
+    [2, '2026-01-01', '2026-03-31'],
+    [3, '2026-04-01', '2026-06-30'],
+    [4, '2026-07-01', '2026-09-30'],
+]);
+
 it('steps a month back to the whole previous month, not to thirty-one days earlier', function () {
     [$from, $to] = Period::Month->window(2026, 3);
     [$previousFrom, $previousTo] = Period::Month->previous($from, $to);
